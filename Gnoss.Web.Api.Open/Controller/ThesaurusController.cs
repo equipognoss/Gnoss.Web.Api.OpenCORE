@@ -550,6 +550,8 @@ namespace Es.Riam.Gnoss.Web.ServicioApiRecursosMVC.Controllers
                 throw new Exception(ex.Message, ex);
             }
             facetadoCN.TerminarTransaccion(true);
+
+            InvalidateThesaurusCache(proyectoID);
         }
 
         /// <summary>
@@ -595,6 +597,8 @@ namespace Es.Riam.Gnoss.Web.ServicioApiRecursosMVC.Controllers
                 throw new Exception(ex.Message, ex);
             }
             facetadoCN.TerminarTransaccion(true);
+
+            InvalidateThesaurusCache(proyectoID);
         }
 
         /// <summary>
@@ -640,6 +644,8 @@ namespace Es.Riam.Gnoss.Web.ServicioApiRecursosMVC.Controllers
             }
 
             facetadoCN.TerminarTransaccion(true);
+
+            InvalidateThesaurusCache(proyectoID);
         }
 
         /// <summary>
@@ -698,6 +704,8 @@ namespace Es.Riam.Gnoss.Web.ServicioApiRecursosMVC.Controllers
             }
 
             facetadoCN.TerminarTransaccion(true);
+
+            InvalidateThesaurusCache(proyectoID);
         }
 
         /// <summary>
@@ -739,6 +747,8 @@ namespace Es.Riam.Gnoss.Web.ServicioApiRecursosMVC.Controllers
                 throw new Exception(ex.Message, ex);
             }
             facetadoCN.TerminarTransaccion(true);
+
+            InvalidateThesaurusCache(proyectoID);
         }
 
         /// <summary>
@@ -770,11 +780,24 @@ namespace Es.Riam.Gnoss.Web.ServicioApiRecursosMVC.Controllers
             }
 
             facetadoCN.TerminarTransaccion(true);
+
+            InvalidateThesaurusCache(proyectoID);
         }
 
         #endregion
 
         #region Private
+
+        /// <summary>
+        /// Invalida la caché del tesauro semántico del proyecto para que las facetas se vuelvan a calcular con los datos actuales
+        /// </summary>
+        /// <param name="pProjectID">Identificador del proyecto</param>
+        private void InvalidateThesaurusCache(Guid pProjectID)
+        {
+            FacetadoCL facetadoCL = new FacetadoCL(UrlIntragnoss, mEntityContext, mLoggingService, mRedisCacheWrapper, mConfigService, mVirtuosoAD, mServicesUtilVirtuosoAndReplication, mLoggerFactory.CreateLogger<FacetadoCL>(), mLoggerFactory);
+            facetadoCL.InvalidarCacheTesauroFaceta(pProjectID);
+            facetadoCL.Dispose();
+        }
 
         /// <summary>
         /// Genera una propiedad member del Collection del tesauro para el Concept indicado

@@ -145,6 +145,14 @@ namespace Es.Riam.Gnoss.Web.ServicioApiRecursosMVC.Controllers
                     facCN.InsertaTripletas(proyectoID.ToString().ToLower(), triplesComInsertarDef, (short)PrioridadBase.ApiRecursos, true);
                 }
 
+                // Invalidar la caché del tesauro en los proyectos modificados
+                FacetadoCL facetadoCL = new FacetadoCL(UrlIntragnoss, mEntityContext, mLoggingService, mRedisCacheWrapper, mConfigService, mVirtuosoAD, mServicesUtilVirtuosoAndReplication, mLoggerFactory.CreateLogger<FacetadoCL>(), mLoggerFactory);
+                foreach (Guid proyectoID in docOnto.ListaProyectos)
+                {
+                    facetadoCL.InvalidarCacheTesauroFaceta(proyectoID);
+                }
+                facetadoCL.Dispose();
+
                 ontologia.Dispose();
                 facCN.Dispose();
             }
