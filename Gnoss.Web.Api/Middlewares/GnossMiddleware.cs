@@ -11,73 +11,74 @@ using System;
 
 using System.IO;
 using System.Threading.Tasks;
-namespace Es.Riam.Gnoss.Web.ServicioApiRecursosMVC.Middlewares
+
+namespace Es.Riam.Gnoss.Web.ServicioApiRecursosMVC.Middlewares;
+
+
+public class GnossMiddleware
 {
+    private IWebHostEnvironment mEnv;
+    private readonly RequestDelegate _next;
 
-    public class GnossMiddleware
+    public GnossMiddleware(RequestDelegate next, IWebHostEnvironment env)
     {
-        private IWebHostEnvironment mEnv;
-        private readonly RequestDelegate _next;
-
-        public GnossMiddleware(RequestDelegate next, IWebHostEnvironment env)
-        {
-            _next = next;
-            mEnv = env;
-        }
-
-        public async Task Invoke(HttpContext context, LoggingService loggingService)
-        {
-            Application_BeginRequest(loggingService);
-            await _next(context);            
-            Application_EndRequest(loggingService);
-        }
-
-
-
-
-        protected void Application_BeginRequest(LoggingService pLoggingService)
-        {
-            pLoggingService.AgregarEntrada("TiemposMVC_Application_BeginRequest_INICIO");                        
-            LoggingService.TiempoMinPeticion = 1;
-            pLoggingService.AgregarEntrada("TiemposMVC_Application_BeginRequest_FIN");
-        }
-
-        protected void Application_EndRequest(LoggingService pLoggingService)
-        {
-            pLoggingService.AgregarEntrada("Comienza Application_EndRequest");
-
-            try
-            {
-                pLoggingService.AgregarEntrada("Cierro conexiones");
-
-                Es.Riam.Gnoss.Recursos.ControladorConexiones.CerrarConexiones();
-
-                pLoggingService.AgregarEntrada("TiemposMVC_Application_EndRequest");
-
-                pLoggingService.GuardarTraza(ObtenerRutaTraza());
-            }
-            catch (Exception) { }
-        }
-
-        protected string ObtenerRutaTraza()
-        {
-            string ruta = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "logs", "trazas");
-
-            if (!Directory.Exists(ruta))
-            {
-                Directory.CreateDirectory(ruta);
-            }
-            ruta = Path.Combine(ruta, $"traza_{DateTime.Now.ToString("yyyy-MM-dd")}.txt");
-
-            return ruta;
-        }
-
+        _next = next;
+        mEnv = env;
     }
-    public static class MiddlewareExtensions
+
+    public async Task Invoke(HttpContext context, LoggingService loggingService)
     {
-        public static IApplicationBuilder UseGnossMiddleware(this IApplicationBuilder app)
+        Application_BeginRequest(loggingService);
+        await _next(context);
+        Application_EndRequest(loggingService);
+    }
+
+
+
+
+    protected void Application_BeginRequest(LoggingService pLoggingService)
+    {
+        pLoggingService.AgregarEntrada("TiemposMVC_Application_BeginRequest_INICIO");
+        LoggingService.TiempoMinPeticion = 1;
+        pLoggingService.AgregarEntrada("TiemposMVC_Application_BeginRequest_FIN");
+    }
+
+    protected void Application_EndRequest(LoggingService pLoggingService)
+    {
+        pLoggingService.AgregarEntrada("Comienza Application_EndRequest");
+
+        try
         {
-            return app.UseMiddleware<GnossMiddleware>();
+            pLoggingService.AgregarEntrada("Cierro conexiones");
+
+            Es.Riam.Gnoss.Recursos.ControladorConexiones.CerrarConexiones();
+
+            pLoggingService.AgregarEntrada("TiemposMVC_Application_EndRequest");
+
+            pLoggingService.GuardarTraza(ObtenerRutaTraza());
         }
+        catch (Exception) { }
+    }
+
+    protected string ObtenerRutaTraza()
+    {
+        string ruta = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "logs", "trazas");
+
+        if (!Directory.Exists(ruta))
+        {
+            Directory.CreateDirectory(ruta);
+        }
+        ruta = Path.Combine(ruta, $"traza_{DateTime.Now.ToString("yyyy-MM-dd")}.txt");
+
+        return ruta;
+    }
+
+}
+
+public static class MiddlewareExtensions
+{
+    public static IApplicationBuilder UseGnossMiddleware(this IApplicationBuilder app)
+    {
+        return app.UseMiddleware<GnossMiddleware>();
     }
 }
